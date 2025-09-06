@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 TraceNet Investigation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        .investigation-section {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .input-group input, .input-group select {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+        }
+        .input-group input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        .investigate-btn {
+            background: linear-gradient(45deg, #00ff88, #00d4aa);
+            color: black;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .investigate-btn:hover {
+            transform: scale(1.05);
+        }
+        .investigate-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .stat-label {
+            color: #aaa;
+            margin-top: 5px;
+        }
+        .results-section {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .result-item {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #00ff88;
+        }
+        .result-item.high-risk {
+            border-left-color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+        .result-item.medium-risk {
+            border-left-color: #ffa500;
+            background: rgba(255, 165, 0, 0.1);
+        }
+        .platform-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .platform-item {
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #00ff88;
+        }
+        .platform-item.found {
+            border-left-color: #00ff88;
+        }
+        .platform-item.not-found {
+            border-left-color: #666;
+        }
+        .risk-factors {
+            margin-top: 10px;
+        }
+        .risk-factor {
+            background: rgba(255, 71, 87, 0.2);
+            padding: 5px 10px;
+            border-radius: 15px;
+            display: inline-block;
+            margin: 2px;
+            font-size: 0.8em;
+        }
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 15px 30px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            text-decoration: none;
+            margin: 0 10px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        .loading {
+            text-align: center;
+            color: #aaa;
+            padding: 20px;
+        }
+        .auto-investigate-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 TraceNet Contact Investigation</h1>
+            <p>Investigate usernames, emails, and phone numbers across multiple platforms</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalInvestigated">0</div>
+                <div class="stat-label">Contacts Investigated</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="highRiskContacts">0</div>
+                <div class="stat-label">High Risk Contacts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="platformsDiscovered">0</div>
+                <div class="stat-label">Platforms Discovered</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgRiskScore">0.0</div>
+                <div class="stat-label">Average Risk Score</div>
+            </div>
+        </div>
+
+        <div class="investigation-section">
+            <h3>🔍 Investigate Contact</h3>
+            <div class="input-group">
+                <input type="text" id="contactInput" placeholder="Enter username, email, or phone number">
+                <select id="contactType">
+                    <option value="auto">Auto-detect</option>
+                    <option value="username">Username</option>
+                    <option value="email">Email</option>
+                    <option value="phone">Phone</option>
+                </select>
+                <button class="investigate-btn" id="investigateBtn" onclick="investigateContact()">Investigate</button>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="investigate-btn auto-investigate-btn" onclick="investigateHoneypotContacts()">
+                    🔍 Investigate All Honeypot Contacts
+                </button>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <h3>📊 Investigation Results</h3>
+            <div id="resultsContainer">
+                <p class="loading">No investigations performed yet. Enter a contact to begin investigation.</p>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">🏠 Back to Ad</a>
+            <a href="/dashboard" class="nav-btn">📊 Dashboard</a>
+            <a href="/stego" class="nav-btn">🔍 Steganography</a>
+            <button onclick="loadInvestigationData()" class="nav-btn">🔄 Refresh Data</button>
+        </div>
+    </div>
+
+    <script>
+        let investigationCount = 0;
+        let highRiskCount = 0;
+        let totalPlatforms = 0;
+        let totalRiskScore = 0;
+
+        // Enter key handling
+        document.getElementById('contactInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                investigateContact();
+            }
+        });
+
+        async function investigateContact() {
+            const contact = document.getElementById('contactInput').value.trim();
+            const contactType = document.getElementById('contactType').value;
+            
+            if (!contact) {
+                alert('Please enter a contact to investigate');
+                return;
+            }
+
+            const btn = document.getElementById('investigateBtn');
+            btn.disabled = true;
+            btn.textContent = 'Investigating...';
+
+            try {
+                showLoading();
+                
+                const response = await fetch('/investigate_contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contact: contact,
+                        contact_type: contactType
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayResult(result.contact, result.investigation_result);
+                    updateStats();
+                } else {
+                    displayError(result.error);
+                }
+            } catch (error) {
+                console.error('Error investigating contact:', error);
+                displayError('Failed to investigate contact: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Investigate';
+            }
+        }
+
+        async function investigateHoneypotContacts() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = 'Investigating...';
+
+            try {
+                showLoading();
+                
+                const response = await fetch('/investigate_honeypot_contacts');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayHoneypotResults(result.investigation_results);
+                    updateStats();
+                } else {
+                    displayError(result.error);
+                }
+            } catch (error) {
+                console.error('Error investigating honeypot contacts:', error);
+                displayError('Failed to investigate honeypot contacts: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 Investigate All Honeypot Contacts';
+            }
+        }
+
+        function displayResult(contact, result) {
+            investigationCount++;
+            
+            const resultDiv = document.createElement('div');
+            let riskClass = 'result-item';
+            if (result.risk_score > 0.7) {
+                riskClass += ' high-risk';
+                highRiskCount++;
+            } else if (result.risk_score > 0.4) {
+                riskClass += ' medium-risk';
+            }
+            
+            resultDiv.className = riskClass;
+            
+            let content = `
+                <h4>🔍 ${contact}</h4>
+                <p><strong>Type:</strong> ${result.contact_type}</p>
+                <p><strong>Platforms Found:</strong> ${result.platforms_found.length} / ${result.total_platforms}</p>
+                <p><strong>Risk Score:</strong> ${(result.risk_score * 100).toFixed(1)}%</p>
+            `;
+            
+            if (result.platforms_found.length > 0) {
+                content += '<div class="platform-list">';
+                result.platforms_found.forEach(platform => {
+                    content += `
+                        <div class="platform-item found">
+                            <strong>${platform.platform}</strong><br>
+                            <small>Status: ${platform.status}</small><br>
+                            <small><a href="${platform.url}" target="_blank" style="color: #00ff88;">View Profile</a></small>
+                        </div>
+                    `;
+                });
+                content += '</div>';
+            }
+            
+            if (result.details && result.details.risk_factors && result.details.risk_factors.length > 0) {
+                content += '<div class="risk-factors">';
+                content += '<strong>Risk Factors:</strong><br>';
+                result.details.risk_factors.forEach(factor => {
+                    content += `<span class="risk-factor">${factor}</span>`;
+                });
+                content += '</div>';
+            }
+            
+            if (result.error) {
+                content += `<p style="color: #ffa500;"><strong>Error:</strong> ${result.error}</p>`;
+            }
+            
+            resultDiv.innerHTML = content;
+            
+            // Add to top of results
+            if (resultsContainer.querySelector('.loading')) {
+                resultsContainer.innerHTML = '';
+            }
+            resultsContainer.insertBefore(resultDiv, resultsContainer.firstChild);
+            
+            // Update stats
+            totalPlatforms += result.platforms_found.length;
+            totalRiskScore += result.risk_score;
+        }
+
+        function displayHoneypotResults(results) {
+            if (results.length === 0) {
+                displayError('No contacts found in honeypot logs');
+                return;
+            }
+            
+            results.forEach(result => {
+                displayResult(result.contact, result);
+            });
+        }
+
+        function displayError(error) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'result-item';
+            errorDiv.innerHTML = `
+                <h4>❌ Investigation Failed</h4>
+                <p>${error}</p>
+            `;
+            
+            if (resultsContainer.querySelector('.loading')) {
+                resultsContainer.innerHTML = '';
+            }
+            resultsContainer.insertBefore(errorDiv, resultsContainer.firstChild);
+        }
+
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.innerHTML = '🔍 Investigating contact...';
+            resultsContainer.insertBefore(loadingDiv, resultsContainer.firstChild);
+        }
+
+        function updateStats() {
+            document.getElementById('totalInvestigated').textContent = investigationCount;
+            document.getElementById('highRiskContacts').textContent = highRiskCount;
+            document.getElementById('platformsDiscovered').textContent = totalPlatforms;
+            const avgRisk = investigationCount > 0 ? (totalRiskScore / investigationCount).toFixed(1) : 0;
+            document.getElementById('avgRiskScore').textContent = avgRisk;
+        }
+
+        async function loadInvestigationData() {
+            try {
+                const response = await fetch('/tracenet_analysis');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const summary = data.summary;
+                    document.getElementById('totalInvestigated').textContent = summary.total_investigated;
+                    document.getElementById('highRiskContacts').textContent = summary.high_risk_contacts;
+                    document.getElementById('platformsDiscovered').textContent = summary.platforms_discovered;
+                    document.getElementById('avgRiskScore').textContent = summary.average_risk_score.toFixed(1);
+                }
+            } catch (error) {
+                console.error('Error loading investigation data:', error);
+            }
+        }
+
+        // Load initial data
+        loadInvestigationData();
+    </script>
+</body>
+</html>

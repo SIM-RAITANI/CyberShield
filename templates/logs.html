@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Captured Logs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .stat-label {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        .filter-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-controls input, .filter-controls select {
+            padding: 8px 12px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 5px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .filter-controls input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        .filter-btn {
+            background: linear-gradient(45deg, #00ff88, #00d4aa);
+            color: black;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .logs-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .log-entry {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .log-entry.flagged {
+            border-left-color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+        .log-entry .timestamp {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        .log-entry .ip {
+            color: #ffa500;
+            font-weight: bold;
+        }
+        .log-entry .keywords {
+            color: #ff4757;
+            font-weight: bold;
+            background: rgba(255, 71, 87, 0.2);
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 10px;
+        }
+        .log-entry .user-agent {
+            color: #aaa;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 15px 30px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            text-decoration: none;
+            margin: 0 10px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        .export-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-weight: bold;
+        }
+        .no-logs {
+            text-align: center;
+            color: #aaa;
+            font-style: italic;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Captured Intelligence Logs</h1>
+            <p>Complete record of all captured messages and flagged activity</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number">{{ logs|length }}</div>
+                <div class="stat-label">Total Messages</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ flagged|length }}</div>
+                <div class="stat-label">Flagged Messages</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ logs|map(attribute='ip')|unique|list|length }}</div>
+                <div class="stat-label">Unique IPs</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ logs|selectattr('flagged', 'equalto', true)|list|length }}</div>
+                <div class="stat-label">Keywords Detected</div>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <h3>🔍 Filter & Search</h3>
+            <div class="filter-controls">
+                <input type="text" id="searchInput" placeholder="Search messages..." onkeyup="filterLogs()">
+                <select id="filterType" onchange="filterLogs()">
+                    <option value="all">All Messages</option>
+                    <option value="flagged">Flagged Only</option>
+                    <option value="normal">Normal Only</option>
+                </select>
+                <input type="text" id="ipFilter" placeholder="Filter by IP..." onkeyup="filterLogs()">
+                <button class="filter-btn" onclick="exportLogs()">📥 Export Data</button>
+            </div>
+        </div>
+
+        <div class="logs-container">
+            <h3>📝 Message Logs</h3>
+            <div id="logsDisplay">
+                {% if logs %}
+                    {% for log in logs %}
+                        <div class="log-entry {% if log.flagged %}flagged{% endif %}" data-flagged="{{ log.flagged|lower }}" data-ip="{{ log.ip }}" data-message="{{ log.message|lower }}">
+                            <div>
+                                <span class="timestamp">[{{ log.time }}]</span>
+                                <span class="ip">{{ log.ip }}</span>
+                                {% if log.keywords %}
+                                    <span class="keywords">🚨 {{ log.keywords|join(', ') }}</span>
+                                {% endif %}
+                                {% if log.flagged and log.confidence is defined %}
+                                    <span class="confidence">Confidence: {{ "%.2f"|format(log.confidence) }}</span>
+                                {% endif %}
+                            </div>
+                            <div style="margin-top: 5px;">{{ log.message }}</div>
+                            {% if log.flagged and log.reason is defined %}
+                                <div class="reason">Reason: {{ log.reason }}</div>
+                            {% endif %}
+                            {% if log.user_agent %}
+                                <div class="user-agent">User-Agent: {{ log.user_agent }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-logs">
+                        <p>No logs captured yet. Start the honeypot to begin collecting data.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">🏠 Back to Ad</a>
+            <a href="/chat" class="nav-btn">💬 Chat</a>
+            <a href="/dashboard" class="nav-btn">📈 Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        function filterLogs() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filterType = document.getElementById('filterType').value;
+            const ipFilter = document.getElementById('ipFilter').value.toLowerCase();
+            
+            const logEntries = document.querySelectorAll('.log-entry');
+            
+            logEntries.forEach(entry => {
+                const message = entry.dataset.message;
+                const ip = entry.dataset.ip.toLowerCase();
+                const flagged = entry.dataset.flagged;
+                
+                let show = true;
+                
+                // Search filter
+                if (searchTerm && !message.includes(searchTerm)) {
+                    show = false;
+                }
+                
+                // Type filter
+                if (filterType === 'flagged' && flagged !== 'true') {
+                    show = false;
+                } else if (filterType === 'normal' && flagged === 'true') {
+                    show = false;
+                }
+                
+                // IP filter
+                if (ipFilter && !ip.includes(ipFilter)) {
+                    show = false;
+                }
+                
+                entry.style.display = show ? 'block' : 'none';
+            });
+        }
+        
+        function exportLogs() {
+            const logs = {{ logs|tojson }};
+            const dataStr = JSON.stringify(logs, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = 'honeypot_logs.json';
+            link.click();
+        }
+    </script>
+</body>
+</html>

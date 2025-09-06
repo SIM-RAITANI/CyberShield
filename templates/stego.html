@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Steganography Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        .upload-section {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .upload-area {
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+        .upload-area:hover {
+            border-color: #00ff88;
+            background: rgba(0,255,136,0.1);
+        }
+        .upload-area.dragover {
+            border-color: #00ff88;
+            background: rgba(0,255,136,0.2);
+        }
+        .file-input {
+            display: none;
+        }
+        .upload-btn {
+            background: linear-gradient(45deg, #00ff88, #00d4aa);
+            color: black;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px;
+        }
+        .upload-btn:hover {
+            transform: scale(1.05);
+        }
+        .results-section {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .result-item {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #00ff88;
+        }
+        .result-item.detected {
+            border-left-color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+        .result-item.error {
+            border-left-color: #ffa500;
+            background: rgba(255, 165, 0, 0.1);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .stat-label {
+            color: #aaa;
+            margin-top: 5px;
+        }
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 15px 30px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            text-decoration: none;
+            margin: 0 10px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        .loading {
+            text-align: center;
+            color: #aaa;
+            padding: 20px;
+        }
+        .extracted-content {
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Steganography Detection System</h1>
+            <p>Detect hidden messages in images and audio files</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalFiles">0</div>
+                <div class="stat-label">Files Analyzed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stegoDetected">0</div>
+                <div class="stat-label">Steganography Detected</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="detectionRate">0%</div>
+                <div class="stat-label">Detection Rate</div>
+            </div>
+        </div>
+
+        <div class="upload-section">
+            <h3>📁 Upload File for Analysis</h3>
+            <div class="upload-area" id="uploadArea">
+                <p>📎 Drag and drop files here or click to select</p>
+                <p style="color: #aaa; font-size: 0.9em;">Supported formats: JPG, PNG, BMP, TIFF, WAV, MP3</p>
+                <input type="file" id="fileInput" class="file-input" accept=".jpg,.jpeg,.png,.bmp,.tiff,.gif,.wav,.mp3">
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">Choose File</button>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <h3>📊 Analysis Results</h3>
+            <div id="resultsContainer">
+                <p class="loading">No files analyzed yet. Upload a file to begin analysis.</p>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">🏠 Back to Ad</a>
+            <a href="/dashboard" class="nav-btn">📊 Dashboard</a>
+            <a href="/tracenet" class="nav-btn">🔍 TraceNet</a>
+            <button onclick="loadAnalysisData()" class="nav-btn">🔄 Refresh Data</button>
+        </div>
+    </div>
+
+    <script>
+        let analysisCount = 0;
+        let stegoCount = 0;
+
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleDrop);
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                analyzeFile(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                analyzeFile(files[0]);
+            }
+        }
+
+        async function analyzeFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                showLoading();
+                
+                const response = await fetch('/upload_stego', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayResult(result.filename, result.detection_result);
+                    updateStats();
+                } else {
+                    displayError(result.error);
+                }
+            } catch (error) {
+                console.error('Error analyzing file:', error);
+                displayError('Failed to analyze file: ' + error.message);
+            }
+        }
+
+        function displayResult(filename, result) {
+            analysisCount++;
+            
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result-item ${result.has_steganography ? 'detected' : ''}`;
+            
+            let content = `
+                <h4>📄 ${filename}</h4>
+                <p><strong>File Type:</strong> ${result.file_type || 'Unknown'}</p>
+                <p><strong>Steganography Detected:</strong> ${result.has_steganography ? '🚨 YES' : '✅ No'}</p>
+                <p><strong>Confidence:</strong> ${(result.confidence * 100).toFixed(1)}%</p>
+                <p><strong>Method:</strong> ${result.method || 'N/A'}</p>
+            `;
+            
+            if (result.has_steganography && result.extracted_content) {
+                content += `
+                    <div class="extracted-content">
+                        <strong>Extracted Content:</strong><br>
+                        ${result.extracted_content.substring(0, 500)}${result.extracted_content.length > 500 ? '...' : ''}
+                    </div>
+                `;
+            }
+            
+            if (result.error) {
+                content += `<p style="color: #ffa500;"><strong>Error:</strong> ${result.error}</p>`;
+            }
+            
+            resultDiv.innerHTML = content;
+            
+            // Add to top of results
+            if (resultsContainer.querySelector('.loading')) {
+                resultsContainer.innerHTML = '';
+            }
+            resultsContainer.insertBefore(resultDiv, resultsContainer.firstChild);
+            
+            if (result.has_steganography) {
+                stegoCount++;
+            }
+        }
+
+        function displayError(error) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'result-item error';
+            errorDiv.innerHTML = `
+                <h4>❌ Analysis Failed</h4>
+                <p>${error}</p>
+            `;
+            
+            if (resultsContainer.querySelector('.loading')) {
+                resultsContainer.innerHTML = '';
+            }
+            resultsContainer.insertBefore(errorDiv, resultsContainer.firstChild);
+        }
+
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.innerHTML = '🔍 Analyzing file...';
+            resultsContainer.insertBefore(loadingDiv, resultsContainer.firstChild);
+        }
+
+        function updateStats() {
+            document.getElementById('totalFiles').textContent = analysisCount;
+            document.getElementById('stegoDetected').textContent = stegoCount;
+            const rate = analysisCount > 0 ? ((stegoCount / analysisCount) * 100).toFixed(1) : 0;
+            document.getElementById('detectionRate').textContent = rate + '%';
+        }
+
+        async function loadAnalysisData() {
+            try {
+                const response = await fetch('/stego_analysis');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('totalFiles').textContent = data.total_files_analyzed;
+                    document.getElementById('stegoDetected').textContent = data.steganography_detected;
+                    const rate = data.total_files_analyzed > 0 ? 
+                        ((data.steganography_detected / data.total_files_analyzed) * 100).toFixed(1) : 0;
+                    document.getElementById('detectionRate').textContent = rate + '%';
+                }
+            } catch (error) {
+                console.error('Error loading analysis data:', error);
+            }
+        }
+
+        // Load initial data
+        loadAnalysisData();
+    </script>
+</body>
+</html>

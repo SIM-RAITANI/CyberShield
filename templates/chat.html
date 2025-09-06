@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💬 Chat with Dealer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0,0,0,0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            padding: 20px;
+            text-align: center;
+        }
+        .chat-area {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: rgba(255,255,255,0.05);
+        }
+        .message {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #00ff88;
+        }
+        .message.flagged {
+            border-left-color: #ff4757;
+            background: rgba(255, 71, 87, 0.2);
+        }
+        .message .time {
+            color: #aaa;
+            font-size: 0.8em;
+        }
+        .message .ip {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        .form-container {
+            padding: 20px;
+            background: rgba(0,0,0,0.9);
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+        }
+        input[type="text"]::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        button {
+            background: linear-gradient(45deg, #00ff88, #00d4aa);
+            color: black;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .nav-buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 10px 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            text-decoration: none;
+            margin: 0 10px;
+            display: inline-block;
+        }
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .stats {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💬 Dealer Chat</h1>
+            <p>Secure messaging • Fast response • Discreet service</p>
+        </div>
+
+        <div class="stats">
+            <strong>Messages Captured:</strong> {{ logs|length }} | 
+            <strong>Flagged:</strong> {{ logs|selectattr('flagged', 'equalto', true)|list|length }}
+        </div>
+
+        <div class="chat-area">
+            {% if logs %}
+                {% for log in logs %}
+                    <div class="message {% if log.flagged %}flagged{% endif %}">
+                        <div class="time">{{ log.time }}</div>
+                        <div class="ip">{{ log.ip }}</div>
+                        <div class="content">{{ log.message }}</div>
+                        <!-- Keywords hidden from dealer view for security -->
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: #aaa;">No messages yet. Start the conversation!</p>
+            {% endif %}
+        </div>
+
+        <div class="form-container">
+            <form method="POST">
+                <div class="input-group">
+                    <input type="text" name="message" placeholder="Type your message here..." required>
+                    <button type="submit">Send</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">🏠 Back to Ad</a>
+            <a href="/logs" class="nav-btn">📊 View All Logs</a>
+            <a href="/dashboard" class="nav-btn">📈 Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

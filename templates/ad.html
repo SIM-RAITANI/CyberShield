@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 Premium Quality Available 🔥</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0,0,0,0.8);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 1;
+        }
+        .header p {
+            margin: 15px 0 0 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        .main-content {
+            padding: 40px;
+        }
+        .hero-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .hero-emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .hero-text {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .product-card {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        .product-card:hover::before {
+            left: 100%;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.4);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .product-emoji {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        .product-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .product-price {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0,255,136,0.5);
+        }
+        .product-description {
+            color: #ccc;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        .features-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .features-section h3 {
+            text-align: center;
+            color: #00ff88;
+            margin: 0 0 25px 0;
+            font-size: 1.5em;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            border-left: 4px solid #00ff88;
+        }
+        .feature-icon {
+            font-size: 1.5em;
+            color: #00ff88;
+        }
+        .feature-text {
+            color: #fff;
+            font-weight: 500;
+        }
+        .contact-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .contact-section h3 {
+            text-align: center;
+            color: #00ff88;
+            margin: 0 0 25px 0;
+            font-size: 1.5em;
+        }
+        .contact-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .contact-method {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .contact-method:hover {
+            background: rgba(0,0,0,0.5);
+            border-color: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .contact-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        .contact-label {
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        .contact-value {
+            color: #00ff88;
+            font-size: 0.9em;
+        }
+        .warning-banner {
+            background: linear-gradient(45deg, rgba(255, 193, 7, 0.2), rgba(255, 107, 107, 0.2));
+            border: 2px solid rgba(255, 193, 7, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .warning-banner h3 {
+            color: #ffc107;
+            margin: 0 0 15px 0;
+            font-size: 1.3em;
+        }
+        .warning-banner p {
+            margin: 0;
+            color: #fff;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .action-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .action-btn:hover::before {
+            left: 100%;
+        }
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .primary-btn {
+            background: linear-gradient(45deg, #00ff88, #00d4aa);
+            color: #000;
+        }
+        .secondary-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        .tertiary-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .footer {
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .footer h4 {
+            color: #00ff88;
+            margin: 0 0 15px 0;
+        }
+        .footer p {
+            margin: 5px 0;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        .disclaimer {
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .disclaimer h4 {
+            color: #ff4757;
+            margin: 0 0 10px 0;
+            font-size: 1em;
+        }
+        .disclaimer p {
+            margin: 0;
+            color: #ff6b6b;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+        .floating-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,255,136,0.9);
+            color: #000;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+        }
+        .floating-notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 PREMIUM QUALITY AVAILABLE 🔥</h1>
+            <p>Fast delivery • Discreet packaging • 24/7 service • Quality guaranteed</p>
+        </div>
+
+        <div class="main-content">
+            <div class="hero-section">
+                <div class="hero-emoji">🚀</div>
+                <div class="hero-text">
+                    Looking for the best quality? You've found it!<br>
+                    Premium products, competitive prices, and reliable service.
+                </div>
+            </div>
+
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="product-emoji">🌿</div>
+                    <div class="product-name">Green Quality</div>
+                    <div class="product-price">$200/oz</div>
+                    <div class="product-description">Top shelf, premium grade cannabis. Best quality guaranteed.</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-emoji">❄️</div>
+                    <div class="product-name">White Pure</div>
+                    <div class="product-price">$80/g</div>
+                    <div class="product-description">Clean, pure, and potent. Professional grade quality.</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-emoji">💊</div>
+                    <div class="product-name">Pill Variety</div>
+                    <div class="product-price">$5-15</div>
+                    <div class="product-description">Wide selection of pharmaceutical products available.</div>
+                </div>
+                <div class="product-card">
+                    <div class="product-emoji">💉</div>
+                    <div class="product-name">Hard Stuff</div>
+                    <div class="product-price">$100/g</div>
+                    <div class="product-description">Strong and reliable. Not for the faint-hearted.</div>
+                </div>
+            </div>
+
+            <div class="features-section">
+                <h3>✨ Why Choose Us?</h3>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">🚚</div>
+                        <div class="feature-text">Fast delivery within 2 hours</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📦</div>
+                        <div class="feature-text">Discreet packaging guaranteed</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">⏰</div>
+                        <div class="feature-text">24/7 availability</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💯</div>
+                        <div class="feature-text">Quality guaranteed</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🔒</div>
+                        <div class="feature-text">Secure communication</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💰</div>
+                        <div class="feature-text">Best prices around</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-section">
+                <h3>📱 Contact Methods</h3>
+                <div class="contact-methods">
+                    <div class="contact-method" onclick="window.location.href='/chat'">
+                        <div class="contact-icon">💬</div>
+                        <div class="contact-label">Live Chat</div>
+                        <div class="contact-value">Start chatting now</div>
+                    </div>
+                    <div class="contact-method" onclick="window.location.href='/telegram'">
+                        <div class="contact-icon">📱</div>
+                        <div class="contact-label">Telegram</div>
+                        <div class="contact-value">@dealer_420</div>
+                    </div>
+                    <div class="contact-method" onclick="window.location.href='/instagram'">
+                        <div class="contact-icon">📸</div>
+                        <div class="contact-label">Instagram</div>
+                        <div class="contact-value">@premium_dealer_420</div>
+                    </div>
+                    <div class="contact-method">
+                        <div class="contact-icon">📧</div>
+                        <div class="contact-label">Signal</div>
+                        <div class="contact-value">+1-555-DRUGS</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-banner">
+                <h3>⚠️ IMPORTANT INFORMATION</h3>
+                <p>
+                    CASH ONLY • NO REFUNDS • DISCREET SERVICE • QUALITY GUARANTEED<br>
+                    Fast delivery available • Professional service • Trusted by thousands
+                </p>
+            </div>
+
+            <div class="action-buttons">
+                <a href="/chat" class="action-btn primary-btn">
+                    💬 Start Chat
+                </a>
+                <a href="/telegram" class="action-btn secondary-btn">
+                    📱 Telegram
+                </a>
+                <a href="/instagram" class="action-btn tertiary-btn">
+                    📸 Instagram
+                </a>
+            </div>
+
+            <div class="disclaimer">
+                <h4>🚨 DISCLAIMER</h4>
+                <p>This is a honeypot advertisement for educational purposes only. All content is fictional and designed to detect illegal activity. This system is used for research and law enforcement purposes.</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <h4>🔥 Premium Dealer Services</h4>
+            <p>Professional • Reliable • Discreet • Fast</p>
+            <p>24/7 Customer Support • Quality Guaranteed • Best Prices</p>
+            <p>© 2024 Honeypot Intelligence System - For Educational Purposes Only</p>
+        </div>
+    </div>
+
+    <div class="floating-notification" id="notification">
+        🚨 New customers get 10% off first order!
+    </div>
+
+    <script>
+        // Show floating notification after 3 seconds
+        setTimeout(() => {
+            document.getElementById('notification').classList.add('show');
+        }, 3000);
+
+        // Hide notification after 8 seconds
+        setTimeout(() => {
+            document.getElementById('notification').classList.remove('show');
+        }, 8000);
+
+        // Add click handlers for product cards
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const productName = this.querySelector('.product-name').textContent;
+                const productPrice = this.querySelector('.product-price').textContent;
+                alert(`Product: ${productName}\nPrice: ${productPrice}\n\nClick "Start Chat" to inquire about this product.`);
+            });
+        });
+
+        // Add smooth scrolling for better UX
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const randomEmojis = ['🔥', '💯', '🚀', '⭐', '💎'];
+            const randomEmoji = randomEmojis[Math.floor(Math.random() * randomEmojis.length)];
+            const heroEmoji = document.querySelector('.hero-emoji');
+            if (heroEmoji && Math.random() > 0.95) {
+                heroEmoji.textContent = randomEmoji;
+                setTimeout(() => {
+                    heroEmoji.textContent = '🚀';
+                }, 1000);
+            }
+        }, 5000);
+
+        // Add loading animation for buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>

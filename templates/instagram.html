@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📸 Instagram Profile</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa;
+            margin: 0;
+            padding: 0;
+            color: #262626;
+        }
+        .header {
+            background: white;
+            border-bottom: 1px solid #dbdbdb;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 975px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #262626;
+        }
+        .nav-icons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .nav-icon {
+            font-size: 1.3em;
+            cursor: pointer;
+            color: #262626;
+        }
+        .main-container {
+            max-width: 975px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        .profile-header {
+            display: flex;
+            gap: 80px;
+            margin-bottom: 44px;
+            align-items: center;
+        }
+        .profile-pic {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+            flex-shrink: 0;
+        }
+        .profile-info {
+            flex: 1;
+        }
+        .profile-username {
+            font-size: 2em;
+            font-weight: 300;
+            margin: 0 0 20px 0;
+        }
+        .profile-stats {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        .stat-label {
+            color: #8e8e8e;
+            font-size: 0.9em;
+        }
+        .profile-bio {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .profile-bio strong {
+            font-weight: 600;
+        }
+        .profile-bio a {
+            color: #00376b;
+            text-decoration: none;
+        }
+        .profile-bio a:hover {
+            text-decoration: underline;
+        }
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .action-btn {
+            padding: 8px 16px;
+            border: 1px solid #dbdbdb;
+            border-radius: 4px;
+            background: white;
+            color: #262626;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .action-btn:hover {
+            background: #fafafa;
+        }
+        .action-btn.primary {
+            background: #0095f6;
+            color: white;
+            border-color: #0095f6;
+        }
+        .action-btn.primary:hover {
+            background: #0081d6;
+        }
+        .stories-section {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 44px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+        .story-item {
+            text-align: center;
+            cursor: pointer;
+        }
+        .story-avatar {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            color: white;
+            margin-bottom: 8px;
+        }
+        .story-username {
+            font-size: 0.8em;
+            color: #262626;
+            max-width: 66px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .posts-section {
+            border-top: 1px solid #dbdbdb;
+            padding-top: 30px;
+        }
+        .posts-header {
+            display: flex;
+            gap: 60px;
+            margin-bottom: 20px;
+        }
+        .posts-tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0;
+            cursor: pointer;
+            border-top: 1px solid transparent;
+            color: #8e8e8e;
+        }
+        .posts-tab.active {
+            color: #262626;
+            border-top-color: #262626;
+        }
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+        }
+        .post-item {
+            aspect-ratio: 1;
+            background: #fafafa;
+            border: 1px solid #dbdbdb;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: #8e8e8e;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .post-item:hover {
+            opacity: 0.8;
+        }
+        .post-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .post-item:hover .post-overlay {
+            opacity: 1;
+        }
+        .post-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        .post-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .post-stat-icon {
+            font-size: 1.2em;
+        }
+        .contact-info {
+            background: white;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        .contact-info h3 {
+            margin: 0 0 15px 0;
+            color: #262626;
+        }
+        .contact-method {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #fafafa;
+            border-radius: 4px;
+        }
+        .contact-icon {
+            font-size: 1.2em;
+            color: #0095f6;
+        }
+        .contact-details {
+            flex: 1;
+        }
+        .contact-label {
+            font-weight: 600;
+            color: #262626;
+        }
+        .contact-value {
+            color: #8e8e8e;
+            font-size: 0.9em;
+        }
+        .warning-banner {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .warning-banner h3 {
+            margin: 0 0 10px 0;
+        }
+        .warning-banner p {
+            margin: 0;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">📸 Instagram</div>
+            <div class="nav-icons">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-icon">💬</div>
+                <div class="nav-icon">➕</div>
+                <div class="nav-icon">❤️</div>
+                <div class="nav-icon">👤</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="warning-banner">
+            <h3>⚠️ DISCLAIMER</h3>
+            <p>This is a honeypot profile for educational purposes only. All content is fictional.</p>
+        </div>
+
+        <div class="profile-header">
+            <div class="profile-pic">🔥</div>
+            <div class="profile-info">
+                <h1 class="profile-username">premium_dealer_420</h1>
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">1,247</div>
+                        <div class="stat-label">posts</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">89.2k</div>
+                        <div class="stat-label">followers</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">1,024</div>
+                        <div class="stat-label">following</div>
+                    </div>
+                </div>
+
+                <div class="profile-bio">
+                    <strong>🔥 Premium Quality Available 🔥</strong><br>
+                    <strong>🌿 Green • ❄️ White • 💊 Pills • 💉 Hard</strong><br>
+                    <strong>Fast delivery • Discreet packaging • 24/7 service</strong><br>
+                    <strong>Cash only • No refunds • Quality guaranteed</strong><br>
+                    <a href="/chat">💬 DM for prices and availability</a><br>
+                    <a href="/telegram">📱 Telegram: @dealer_420</a><br>
+                    <a href="/">🌐 Website in bio</a>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="action-btn primary">Message</button>
+                    <button class="action-btn">Follow</button>
+                    <button class="action-btn">📧</button>
+                    <button class="action-btn">📱</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="stories-section">
+            <div class="story-item">
+                <div class="story-avatar">🌿</div>
+                <div class="story-username">Green Quality</div>
+            </div>
+            <div class="story-item">
+                <div class="story-avatar">❄️</div>
+                <div class="story-username">White Pure</div>
+            </div>
+            <div class="story-item">
+                <div class="story-avatar">💊</div>
+                <div class="story-username">Pill Variety</div>
+            </div>
+            <div class="story-item">
+                <div class="story-avatar">💉</div>
+                <div class="story-username">Hard Stuff</div>
+            </div>
+            <div class="story-item">
+                <div class="story-avatar">🚚</div>
+                <div class="story-username">Fast Delivery</div>
+            </div>
+            <div class="story-item">
+                <div class="story-avatar">💰</div>
+                <div class="story-username">Best Prices</div>
+            </div>
+        </div>
+
+        <div class="posts-section">
+            <div class="posts-header">
+                <div class="posts-tab active">
+                    📷 POSTS
+                </div>
+                <div class="posts-tab">
+                    📺 REELS
+                </div>
+                <div class="posts-tab">
+                    📖 SAVED
+                </div>
+                <div class="posts-tab">
+                    🏷️ TAGGED
+                </div>
+            </div>
+
+            <div class="posts-grid">
+                <div class="post-item">
+                    🌿
+                    <div class="post-overlay">
+                        <div class="post-stats">
+                            <div class="post-stat">
+                                <span class="post-stat-icon">❤️</span>
+                                <span>2.4k</span>
+                            </div>
+                            <div class="post-stat">
+                                <span class="post-stat-icon">💬</span>
+                                <span>89</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="post-item">
+                    ❄️
+                    <div class="post-overlay">
+                        <div class="post-stats">
+                            <div class="post-stat">
+                                <span class="post-stat-icon">❤️</span>
+                                <span>1.8k</span>
+                            </div>
+                            <div class="post-stat">
+                                <span class="post-stat-icon">💬</span>
+                                <span>67</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="post-item">
+                    💊
+                    <div class="post-overlay">
+                        <div class="post-stats">
+                            <div class="post-stat">
+                                <span class="post-stat-icon">❤️</span>
+                                <span>3.1k</span>
+                            </div>
+                            <div class="post-stat">
+                                <span class="post-stat-icon">💬</span>
+                                <span>124</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="post-item">
+                    💉
+                    <div class="post-overlay">
+                        <div class="post-stats">
+                            <div class="post-stat">
+                                <span class="post-stat-icon">❤️</span>
+                                <span>2.7k</span>
+                            </div>
+                            <div class="post-stat">
+                                <span class="post-stat-icon">💬</span>
+                                <span>98</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="post-item">
+                    🚚
+                    <div class="post-overlay">
+                        <div class="post-stats">
+                            <div class="post-stat">
+                                <span class="post-stat-icon">❤️</span>
+                                <span>1.9k</span>
+                            </div>
+                            <div class="post-stat">
+                                <span class="post-stat-icon">💬</span>
+                                <span>76</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="post-item">
+                    💰
+                    <div class="post-overlay">
+                        <div class="post-stats">
+                            <div class="post-stat">
+                                <span class="post-stat-icon">❤️</span>
+                                <span>2.2k</span>
+                            </div>
+                            <div class="post-stat">
+                                <span class="post-stat-icon">💬</span>
+                                <span>82</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-info">
+            <h3>📱 Contact Information</h3>
+            <div class="contact-method">
+                <div class="contact-icon">💬</div>
+                <div class="contact-details">
+                    <div class="contact-label">Instagram DM</div>
+                    <div class="contact-value">Send direct message for prices</div>
+                </div>
+            </div>
+            <div class="contact-method">
+                <div class="contact-icon">📱</div>
+                <div class="contact-details">
+                    <div class="contact-label">Telegram</div>
+                    <div class="contact-value">@dealer_420</div>
+                </div>
+            </div>
+            <div class="contact-method">
+                <div class="contact-icon">📧</div>
+                <div class="contact-details">
+                    <div class="contact-label">Signal</div>
+                    <div class="contact-value">+1-555-DRUGS</div>
+                </div>
+            </div>
+            <div class="contact-method">
+                <div class="contact-icon">🌐</div>
+                <div class="contact-details">
+                    <div class="contact-label">Website</div>
+                    <div class="contact-value">Check bio for full menu</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add click handlers for interactive elements
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.textContent === 'Message') {
+                    window.location.href = '/chat';
+                } else if (this.textContent === 'Follow') {
+                    this.textContent = 'Following';
+                    this.style.background = '#dbdbdb';
+                    this.style.color = '#262626';
+                }
+            });
+        });
+
+        // Add click handlers for story items
+        document.querySelectorAll('.story-item').forEach(story => {
+            story.addEventListener('click', function() {
+                const username = this.querySelector('.story-username').textContent;
+                alert(`Viewing story: ${username}`);
+            });
+        });
+
+        // Add click handlers for post items
+        document.querySelectorAll('.post-item').forEach(post => {
+            post.addEventListener('click', function() {
+                const emoji = this.textContent.trim();
+                alert(`Viewing post: ${emoji}`);
+            });
+        });
+
+        // Add click handlers for contact methods
+        document.querySelectorAll('.contact-method').forEach(contact => {
+            contact.addEventListener('click', function() {
+                const label = this.querySelector('.contact-label').textContent;
+                if (label.includes('Instagram DM')) {
+                    window.location.href = '/chat';
+                } else if (label.includes('Telegram')) {
+                    window.location.href = '/telegram';
+                }
+            });
+        });
+
+        // Simulate loading states
+        setTimeout(() => {
+            document.querySelector('.warning-banner').style.opacity = '0.8';
+        }, 2000);
+    </script>
+</body>
+</html>

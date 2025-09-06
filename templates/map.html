@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 Geographic Intelligence Map</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        .map-container {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+        .map-placeholder {
+            background: rgba(0,0,0,0.3);
+            height: 500px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.2em;
+            color: #aaa;
+        }
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .stat-label {
+            color: #aaa;
+            margin-top: 5px;
+        }
+        .ip-list {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .ip-entry {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 3px solid #00ff88;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ip-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .ip-address {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .ip-location {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        .ip-activity {
+            color: #ffa500;
+            font-weight: bold;
+        }
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 15px 30px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            text-decoration: none;
+            margin: 0 10px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        .refresh-btn {
+            background: linear-gradient(45deg, #00ff88, #00d4aa);
+            color: black;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Geographic Intelligence Map</h1>
+            <p>Visualize the geographic distribution of captured IP addresses</p>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-number" id="totalIPs">0</div>
+                <div class="stat-label">Total IPs Captured</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="uniqueCountries">0</div>
+                <div class="stat-label">Unique Countries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="topCountry">-</div>
+                <div class="stat-label">Most Active Country</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgMessagesPerIP">0</div>
+                <div class="stat-label">Avg Messages/IP</div>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <h3>🗺️ Geographic Distribution</h3>
+            <div id="map" style="height: 500px; border-radius: 10px;"></div>
+        </div>
+
+        <div class="ip-list">
+            <h3>📱 IP Address Analysis</h3>
+            <div id="ipList">
+                <p style="text-align: center; color: #aaa;">Loading IP data...</p>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">🏠 Back to Ad</a>
+            <a href="/dashboard" class="nav-btn">📊 Dashboard</a>
+            <a href="/analytics" class="nav-btn">📈 Analytics</a>
+            <button onclick="loadMapData()" class="nav-btn refresh-btn">🔄 Refresh Data</button>
+        </div>
+    </div>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        let map;
+        let markers = [];
+        
+        // Initialize map
+        function initMap() {
+            map = L.map('map').setView([20, 0], 2);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+        }
+        
+        async function loadMapData() {
+            try {
+                let res = await fetch("/chat_log");
+                let data = await res.json();
+                
+                // Check if data is valid
+                if (!data || !data.chat || !Array.isArray(data.chat)) {
+                    console.warn("No valid chat data received");
+                    document.getElementById("ipList").innerHTML = 
+                        '<p style="text-align: center; color: #ffa500;">No data available yet. Try sending some messages first.</p>';
+                    return;
+                }
+                
+                updateMapStats(data);
+                displayIPList(data.chat);
+                updateMap(data.chat);
+                
+            } catch (error) {
+                console.error("Error loading map data:", error);
+                document.getElementById("ipList").innerHTML = 
+                    '<p style="text-align: center; color: #ff6b6b;">Error loading data. Please try again.</p>';
+            }
+        }
+        
+        function updateMap(chatData) {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+            
+            // Group data by IP
+            const ipData = {};
+            chatData.forEach(entry => {
+                if (!ipData[entry.ip]) {
+                    ipData[entry.ip] = {
+                        count: 0,
+                        flagged: 0,
+                        keywords: new Set(),
+                        lastSeen: entry.time
+                    };
+                }
+                ipData[entry.ip].count++;
+                if (entry.keywords) {
+                    entry.keywords.forEach(k => ipData[entry.ip].keywords.add(k));
+                    ipData[entry.ip].flagged++;
+                }
+            });
+            
+            // Add markers for each IP
+            Object.entries(ipData).forEach(([ip, data]) => {
+                const coords = getCoordinatesFromIP(ip);
+                const color = data.flagged > 0 ? 'red' : 'blue';
+                const size = Math.min(data.count * 3, 20);
+                
+                const marker = L.circleMarker(coords, {
+                    radius: size,
+                    fillColor: color,
+                    color: color,
+                    weight: 2,
+                    opacity: 0.8,
+                    fillOpacity: 0.6
+                }).addTo(map);
+                
+                const popupContent = `
+                    <div style="font-family: Arial, sans-serif;">
+                        <h4>IP: ${ip}</h4>
+                        <p><strong>Messages:</strong> ${data.count}</p>
+                        <p><strong>Flagged:</strong> ${data.flagged}</p>
+                        <p><strong>Keywords:</strong> ${Array.from(data.keywords).join(', ') || 'None'}</p>
+                        <p><strong>Last Seen:</strong> ${data.lastSeen}</p>
+                    </div>
+                `;
+                
+                marker.bindPopup(popupContent);
+                markers.push(marker);
+            });
+            
+            // Fit map to show all markers
+            if (markers.length > 0) {
+                const group = new L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
+        
+        function getCoordinatesFromIP(ip) {
+            // Handle special cases first
+            if (ip === '127.0.0.1' || ip.startsWith('192.168.') || ip.startsWith('10.0.') || ip.startsWith('172.') || ip.startsWith('SIMULATED_IP_')) {
+                // Localhost or local network - show as India (where you are)
+                return [20.5937, 78.9629]; // India coordinates
+            }
+            
+            // Simplified IP to coordinates mapping
+            // In a real implementation, you'd use a geolocation service
+            const firstOctet = parseInt(ip.split('.')[0]);
+            
+            // Simulate geographic distribution
+            const regions = [
+                { lat: 40.7128, lng: -74.0060, name: "North America" },
+                { lat: 51.5074, lng: -0.1278, name: "Europe" },
+                { lat: 35.6762, lng: 139.6503, name: "Asia" },
+                { lat: -33.8688, lng: 151.2093, name: "Oceania" },
+                { lat: -22.9068, lng: -43.1729, name: "South America" },
+                { lat: 30.0444, lng: 31.2357, name: "Africa" }
+            ];
+            
+            const regionIndex = firstOctet % regions.length;
+            const region = regions[regionIndex];
+            
+            // Add some random variation
+            const lat = region.lat + (Math.random() - 0.5) * 20;
+            const lng = region.lng + (Math.random() - 0.5) * 20;
+            
+            return [lat, lng];
+        }
+        
+        function updateMapStats(data) {
+            // Count unique IPs
+            const uniqueIPs = new Set(data.chat.map(entry => entry.ip));
+            document.getElementById("totalIPs").textContent = uniqueIPs.size;
+            
+            // Calculate average messages per IP
+            const avgMessages = uniqueIPs.size > 0 ? (data.total_messages / uniqueIPs.size).toFixed(1) : 0;
+            document.getElementById("avgMessagesPerIP").textContent = avgMessages;
+            
+            // Analyze IP patterns (simplified geographic grouping)
+            const ipGroups = {};
+            data.chat.forEach(entry => {
+                const firstOctet = entry.ip.split('.')[0];
+                if (!ipGroups[firstOctet]) {
+                    ipGroups[firstOctet] = {
+                        count: 0,
+                        ips: new Set()
+                    };
+                }
+                ipGroups[firstOctet].count++;
+                ipGroups[firstOctet].ips.add(entry.ip);
+            });
+            
+            // Find most active network
+            const topNetwork = Object.entries(ipGroups)
+                .sort((a, b) => b[1].count - a[1].count)[0];
+            
+            if (topNetwork) {
+                document.getElementById("topCountry").textContent = `Network ${topNetwork[0]}.x.x.x`;
+            }
+            
+            // Estimate unique countries (simplified)
+            const estimatedCountries = Math.min(Object.keys(ipGroups).length, 10);
+            document.getElementById("uniqueCountries").textContent = estimatedCountries;
+        }
+        
+        function displayIPList(chatData) {
+            // Group messages by IP
+            const ipStats = {};
+            chatData.forEach(entry => {
+                if (!ipStats[entry.ip]) {
+                    ipStats[entry.ip] = {
+                        messageCount: 0,
+                        flaggedCount: 0,
+                        keywords: new Set(),
+                        lastSeen: entry.time
+                    };
+                }
+                ipStats[entry.ip].messageCount++;
+                if (entry.keywords) {
+                    entry.keywords.forEach(keyword => ipStats[entry.ip].keywords.add(keyword));
+                    ipStats[entry.ip].flaggedCount++;
+                }
+            });
+            
+            // Sort by activity level
+            const sortedIPs = Object.entries(ipStats)
+                .sort((a, b) => b[1].messageCount - a[1].messageCount);
+            
+            const ipListContainer = document.getElementById("ipList");
+            
+            if (sortedIPs.length === 0) {
+                ipListContainer.innerHTML = '<p style="text-align: center; color: #aaa;">No IP data available yet.</p>';
+                return;
+            }
+            
+            let html = '';
+            sortedIPs.forEach(([ip, stats]) => {
+                const location = getEstimatedLocation(ip);
+                const riskLevel = stats.flaggedCount > 0 ? '🚨' : '✅';
+                const keywordList = Array.from(stats.keywords).join(', ');
+                
+                html += `
+                    <div class="ip-entry">
+                        <div class="ip-info">
+                            <span class="ip-address">${ip}</span>
+                            <span class="ip-location">${location}</span>
+                            <span class="ip-activity">${stats.messageCount} messages</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div>${riskLevel} ${stats.flaggedCount} flagged</div>
+                            ${keywordList ? `<div style="font-size: 0.8em; color: #ff6b6b;">Keywords: ${keywordList}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            ipListContainer.innerHTML = html;
+        }
+        
+        function getEstimatedLocation(ip) {
+            // Simplified location estimation based on IP ranges
+            const firstOctet = parseInt(ip.split('.')[0]);
+            
+            if (firstOctet >= 1 && firstOctet <= 126) return "Class A Network";
+            if (firstOctet >= 128 && firstOctet <= 191) return "Class B Network";
+            if (firstOctet >= 192 && firstOctet <= 223) return "Class C Network";
+            if (firstOctet >= 224 && firstOctet <= 239) return "Multicast Network";
+            if (firstOctet >= 240 && firstOctet <= 255) return "Reserved Network";
+            
+            return "Unknown Network";
+        }
+        
+        // Initialize map and load data
+        initMap();
+        loadMapData();
+        setInterval(loadMapData, 15000);
+    </script>
+</body>
+</html>
