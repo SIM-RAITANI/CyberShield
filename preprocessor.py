@@ -7,7 +7,7 @@ from config import DRUG_KEYWORDS, NER_PATTERNS # Import NER_PATTERNS
 class Preprocessor:
     def __init__(self):
         # Regex for phone numbers (simple for now, can be improved)
-        self.phone_regex = re.compile(r'\b(?:\+\d{1,3}[-.\s]?)?\(?\d{3}\)?[--.\s]?\d{3}[-.\s]?\d{4}\b')
+        self.phone_regex = re.compile(r'\b(?:\+\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b')
         # Regex for emails
         self.email_regex = re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b')
         # Regex for URLs

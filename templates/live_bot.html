@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Stream Bot</title>
+  <style>
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#0b1220; color:#e5e7eb; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 56px 20px; }
+    h1 { font-size: 32px; margin: 0 0 8px; }
+    p { color: #a3a3a3; margin: 0 0 20px; }
+    a { color: #93c5fd; }
+    .box { background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 20px; }
+    .controls { display:flex; gap:8px; margin: 12px 0; flex-wrap: wrap; }
+    input, button { padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:#e5e7eb; }
+    button { cursor:pointer; border:1px solid rgba(255,255,255,0.25); }
+    .status { margin-top: 10px; color:#9ca3af; }
+    .log { background: rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; max-height: 360px; overflow:auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    .toggle { display:flex; align-items:center; gap:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Live Stream Bot</h1>
+    <div class="box">
+      <div class="controls">
+        <div class="toggle">
+          <label><input type="checkbox" id="is_member" checked /> Already a member</label>
+        </div>
+        <input id="group" placeholder="Group username or ID (e.g. @python or -100...)" />
+        <input id="invite_link" placeholder="Invite link (when not a member)" style="display:none;" />
+        <input id="limit" type="number" placeholder="Limit (default 100)" />
+        <button onclick="startScrape()">Start Scrape</button>
+      </div>
+      <div class="status" id="status">Status: idle</div>
+      <div class="log" id="log"></div>
+    </div>
+    <p style="margin-top:16px;">Return to <a href="/">home</a> or open the <a href="/dealer">honeypot ad</a>.</p>
+  </div>
+  <script>
+    async function startScrape(){
+      const group = document.getElementById('group').value.trim();
+      const limit = parseInt(document.getElementById('limit').value || '100', 10);
+      const is_member = document.getElementById('is_member').checked;
+      const invite_link = document.getElementById('invite_link').value.trim();
+      const res = await fetch('/live/start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ group, limit, is_member, invite_link })
+      });
+      const data = await res.json();
+      document.getElementById('status').textContent = 'Status: ' + (data.status || data.error || 'unknown');
+    }
+    document.getElementById('is_member').addEventListener('change', (e) => {
+      const member = e.target.checked;
+      document.getElementById('invite_link').style.display = member ? 'none' : 'inline-block';
+    });
+    async function poll(){
+      try {
+        const res = await fetch('/live/status');
+        const data = await res.json();
+        const s = data.state || {};
+        document.getElementById('status').textContent = `State: running=${s.running} group=${s.group||''} processed=${s.processed||0} err=${s.error||''}`;
+        const logs = (data.preview||[]).map(e => `[${e.time||''}] ${e.text}`).reverse().join('\n');
+        document.getElementById('log').textContent = logs;
+      } catch(e){}
+      setTimeout(poll, 1500);
+    }
+    poll();
+  </script>
+</body>
+</html>
+
+

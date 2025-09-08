@@ -4,6 +4,7 @@ import random
 from typing import List
 
 from models import NormalizedPost
+from config import DRUG_KEYWORDS
 
 class TelegramCollector:
     def __init__(self):

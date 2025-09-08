@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Drug Detection - Team Kaali Topi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { margin:0; font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #0b1220; color: #e5e7eb; }
+        .container { max-width: 920px; margin: 0 auto; padding: 48px 20px; }
+        .hero { text-align: center; padding: 60px 0 36px; }
+        .title { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; background: linear-gradient(135deg, #c084fc, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .subtitle { color: #9ca3af; font-size: 16px; margin: 0 auto; max-width: 700px; }
+        .card { background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px; margin-top: 36px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+        .buttons { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+        @media (min-width: 640px) { .buttons { grid-template-columns: 1fr 1fr; } }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(17,24,39,0.65); color: #e5e7eb; text-decoration: none; font-weight: 600; transition: transform .08s ease, background .2s ease, border-color .2s ease; }
+        .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); background: rgba(31,41,55,0.75); }
+        .btn.primary { background: linear-gradient(135deg, #7c3aed, #06b6d4); border: none; }
+        .btn.primary:hover { filter: brightness(1.06); }
+        .note { color: #9ca3af; font-size: 13px; margin-top: 10px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="hero">
+        <h1 class="title">Online Drug Detection</h1>
+        <p class="subtitle">Team Kaali Topi — Choose a mode to proceed</p>
+      </div>
+
+      <div class="card">
+        <div class="buttons">
+          <a class="btn primary" href="/dealer">Honeypot Dealer Ad</a>
+          <a class="btn" href="/live">Live Stream Bot (Coming Soon)</a>
+        </div>
+        <p class="note">The live stream bot will be wired to your data source once provided.</p>
+      </div>
+    </div>
+  </body>
+  </html>
+
+

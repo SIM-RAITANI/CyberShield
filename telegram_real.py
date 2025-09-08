@@ -7,7 +7,10 @@ import re
 
 from models import NormalizedPost
 from config import DRUG_KEYWORDS
+import os
+from dotenv import load_dotenv
 
+load_dotenv()
 class TelegramRealCollector:
     def __init__(self, bot_token: str, api_id: int, api_hash: str, phone_number: str):
         self.bot_token = bot_token
@@ -235,9 +238,9 @@ async def main():
     """Example usage of TelegramRealCollector"""
     # Configuration - these should be set via environment variables or config file
     BOT_TOKEN = "YOUR_BOT_TOKEN"  # Get from @BotFather
-    API_ID = 12345  # Get from https://my.telegram.org
-    API_HASH = "your_api_hash"  # Get from https://my.telegram.org
-    PHONE_NUMBER = "+1234567890"  # Your phone number
+    API_ID = int(os.getenv("TG_API_ID"))
+    API_HASH = os.getenv("TG_API_HASH")
+    PHONE_NUMBER = "+918146720344"  # Your phone number
     
     collector = TelegramRealCollector(BOT_TOKEN, API_ID, API_HASH, PHONE_NUMBER)
     
